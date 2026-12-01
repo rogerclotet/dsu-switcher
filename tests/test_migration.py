@@ -212,6 +212,25 @@ class MigrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.journal.exists())
         self.assertEqual(self.session.settings, Settings())
 
+    async def test_rollback_rewrites_settings_after_a_post_rename_sync_failure(self):
+        def write_settings(path, data):
+            if not data["enabled"]:
+                atomic_json(path, data)
+                return
+            with patch("dsu_switcher.settings.sync_directory", side_effect=OSError("Directory sync failed")):
+                atomic_json(path, data)
+
+        with patch("dsu_switcher.session.atomic_json", side_effect=write_settings):
+            with self.assertRaisesRegex(UserError, "The original service was restored"):
+                await self.move()
+
+        self.assertEqual(self.service.port, LISTENER[1])
+        self.assertEqual(Settings.parse(read_json(self.path)), Settings())
+        self.assertFalse(self.journal.exists())
+        restarted = await self.open_session()
+        self.assertFalse(restarted.proxy.running)
+        self.assertIsNone(restarted.listener_error)
+
     async def test_rollback_failure_retains_the_journal_and_can_be_retried(self):
         self.service.fail_restarts = 2
         with self.assertRaisesRegex(UserError, "Rollback could not be verified"):

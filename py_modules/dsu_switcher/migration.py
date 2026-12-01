@@ -168,7 +168,8 @@ class Migration:
                 session.active = session.settings.default_source
             await self._restore_service(transaction)
             if transaction.phase == "moving":
-                session.persist(transaction.original)
+                # The failed settings write may have replaced the file before raising.
+                session.persist(transaction.original, force=True)
                 session.active = transaction.original.default_source
             self._finish()
         except (UserError, OSError) as error:

@@ -59,8 +59,8 @@ class Session:
             "can_restore": self.migration.transaction is not None,
         }
 
-    def persist(self, settings):
-        if settings != self.settings:
+    def persist(self, settings, *, force=False):
+        if force or settings != self.settings:
             atomic_json(self.path, settings.json())
             self.settings = settings
 
