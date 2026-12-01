@@ -137,16 +137,19 @@ class Session:
                 raise UserError(f"DSU Switcher supports up to {MAX_SOURCES} sources.")
             source = Source.parse({"id": identity if previous else uuid4().hex,
                                    "name": name, "host": host, "port": port})
-            endpoint = await resolve(source, self.proxy.listener)
             if previous is None:
                 sources = (*self.settings.sources, source)
             else:
                 sources = tuple(source if item.id == identity else item for item in self.settings.sources)
-            # If only the name changed, keep the pinned DNS result in use.
-            changed = previous and (previous.host, previous.port) != (source.host, source.port)
-            selected_endpoint = endpoint if changed and self.active == source.id else None
-            await self.apply(replace(self.settings, sources=sources), self.active, endpoint=selected_endpoint)
-            if changed:
+            settings = replace(self.settings, sources=sources)
+            if previous is not None and (previous.host, previous.port) == (source.host, source.port):
+                self.persist(settings)
+                return
+
+            endpoint = await resolve(source, self.proxy.listener)
+            selected_endpoint = endpoint if self.active == source.id else None
+            await self.apply(settings, self.active, endpoint=selected_endpoint)
+            if previous is not None:
                 self.health.pop(source.id, None)
 
     async def remove_source(self, identity, disable_if_default):

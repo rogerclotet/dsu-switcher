@@ -100,6 +100,27 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.session.active)
         self.assertFalse(self.session.proxy.running)
 
+    async def test_rename_active_source_without_resolving_its_host(self):
+        host, port = "controller.local", self.first.endpoint[1]
+        loop = asyncio.get_running_loop()
+        records = [(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP, "", self.first.endpoint)]
+        with patch.object(loop, "getaddrinfo", return_value=records):
+            await self.session.save_source(None, "Controller", host, port)
+            source, = self.session.settings.sources
+            await self.session.set_default(source.id)
+            await self.session.set_enabled(True)
+        listener = self.session.proxy.sock
+
+        with patch.object(loop, "getaddrinfo", side_effect=socket.gaierror("Hostname unavailable")) as lookup:
+            await self.session.save_source(source.id, "Living room controller", host, port)
+            lookup.assert_not_awaited()
+
+        saved = Settings.parse(read_json(self.path)).source(source.id)
+        self.assertEqual(saved, Source(source.id, "Living room controller", host, port))
+        self.assertEqual(self.session.active, source.id)
+        self.assertIs(self.session.proxy.sock, listener)
+        self.assertEqual(self.session.proxy.upstream, self.first.endpoint)
+
     async def test_listener_conflict_preserves_settings(self):
         first = await self.add("Deck", self.first)
         await self.session.set_default(first)
