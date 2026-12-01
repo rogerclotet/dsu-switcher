@@ -17,7 +17,8 @@ def entries():
 
     # Decky UI is provided by the Loader. The Rollup bundle includes @decky/api.
     # Include the library source and plugin build inputs so the bundle can be rebuilt.
-    for path in ("plugin.json", "package.json", "pnpm-lock.yaml", "tsconfig.json", "rollup.config.js", "eslint.config.js"):
+    for path in ("plugin.json", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
+                 "tsconfig.json", "rollup.config.js", "eslint.config.js"):
         yield ROOT / path, f"source/{path}"
     for source in sorted((ROOT / "src").glob("*.ts*")):
         yield source, f"source/src/{source.name}"

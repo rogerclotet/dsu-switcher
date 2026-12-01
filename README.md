@@ -44,7 +44,7 @@ If the panel reports corrupt settings, close or unload the plugin, back up the r
 
 ## Build and verify
 
-Use Node.js 22.13+ (22 LTS) or 24 LTS, pnpm 9, and Python 3.10 or newer on Linux.
+Build on Linux with Node.js 26 LTS, pnpm 12.25.1, and Python 3.14.8. The Python version matches the runtime bundled with Decky Loader 3.3.1. Decky supplies Python on the Steam Deck, and Node.js and pnpm are only needed to build the plugin.
 
 ```sh
 pnpm install --frozen-lockfile
