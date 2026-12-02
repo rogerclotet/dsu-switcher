@@ -96,6 +96,8 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ needs.package.outputs.zip_id }}
+          # The uploaded file is already a Decky ZIP. Keep it intact for GitHub Releases.
+          skip-decompress: true
       - uses: actions/download-artifact@v8
         with:
           artifact-ids: ${{ needs.package.outputs.notes_id }}
@@ -121,5 +123,10 @@ jobs:
             echo "Release $TAG is already published."
             exit 0
           fi
+          if [[ ! -f "$ZIP_NAME" ]]; then
+            echo "::error::Downloaded release asset is missing: $ZIP_NAME"
+            exit 1
+          fi
+          unzip -tq "$ZIP_NAME"
           gh release create "$TAG" "$ZIP_NAME" --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md
