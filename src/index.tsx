@@ -358,5 +358,18 @@ export default definePlugin(() => ({
   name: "DSU Switcher",
   titleView: <div className={staticClasses.Title}>DSU Switcher</div>,
   content: <Content />,
-  icon: <span aria-hidden="true">🎮</span>,
+  icon: (
+    <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24">
+      <path
+        d="M7.5 6h9a4 4 0 0 1 4 3.4l1 5.9a2.3 2.3 0 0 1-3.8 2.1L15 15H9l-2.7 2.4a2.3 2.3 0 0 1-3.8-2.1l1-5.9A4 4 0 0 1 7.5 6Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path d="M6.5 10.5h5m-2.5-2.5v5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="15.5" cy="11.5" r="1" fill="currentColor" />
+      <circle cx="18" cy="9.5" r="1" fill="currentColor" />
+    </svg>
+  ),
 }));
