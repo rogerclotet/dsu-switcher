@@ -5,7 +5,7 @@ DSU Switcher is a Decky Loader plugin for selecting a Cemuhook DSU motion server
 ## Install on Steam Deck
 
 1. Install or update [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader). The ZIP uses the plugin format and APIs checked against Decky Loader 3.3.1.
-2. Copy `dsu-switcher-v0.1.0.zip` to the Deck. In Gaming Mode open **Quick Access → Decky → Settings**, enable Developer mode, then use **Developer → Install Plugin from ZIP File** and select the archive.
+2. Download the `dsu-switcher-v*.zip` asset from [GitHub Releases](https://github.com/rogerclotet/dsu-switcher/releases) and copy it to the Deck. In Gaming Mode open **Quick Access → Decky → Settings**, enable Developer mode, then use **Developer → Install Plugin from ZIP File** and select the archive.
 3. Open **DSU Switcher** in the Decky panel. DSU servers are installed and configured separately. Keep Steam Input enabled.
 
 ## Add and switch sources
@@ -57,6 +57,16 @@ pnpm package
 The build produces `out/dsu-switcher-v0.1.0.zip` with a single Decky plugin folder. Tests use loopback UDP and a mock systemd adapter. The SteamDeckGyroDSU adapter was checked against the upstream 2.1.1 unit and source. Real Steam Deck behavior still needs verification.
 
 A synthetic Linux loopback run used 6,000 request/reply samples per path. Median round-trip time was 22.0 µs direct and 35.8 µs through the relay. The 95th percentiles were 29.1 µs and 58.6 µs. A separate relay run received 2,000 of 2,000 replies with two clients sending 250 requests per second each.
+
+### GitHub builds and releases
+
+Pull requests produce a downloadable Decky ZIP in the **Build Decky ZIP** workflow run. A successful build on `main` publishes a GitHub release with the ZIP and a changelog covering commits since the last release. Release tags start at `v0.1.0`.
+
+- Use `feat: describe the feature` for a minor bump.
+- Use `feat!: describe the change` or add a `BREAKING CHANGE: explain what users need to do` footer for a major bump. These entries appear under **Breaking changes**.
+- Other commits, including `fix:` commits, produce a patch bump.
+
+With squash merges, put the prefix on the final squash commit and keep any breaking-change footer in its body. The highest bump in the release wins. CI writes the calculated version into the ZIP filename and bundled package metadata.
 
 ### Steam Deck acceptance checks
 

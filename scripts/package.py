@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -33,17 +34,27 @@ def entries():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "out")
+    parser.add_argument("--version", help="Package version for a release build")
     args = parser.parse_args()
-    version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    manifest_path = ROOT / "package.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    version = args.version or manifest["version"]
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        parser.error("Expected a version in MAJOR.MINOR.PATCH form.")
     if not (ROOT / "dist" / "index.js").is_file():
         parser.error("Build dist/index.js with pnpm build first.")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     target = args.output_dir / f"{FOLDER}-v{version}.zip"
-    files = [(f"{FOLDER}/{name}", path.read_bytes()) for path, name in entries()]
+    manifest["version"] = version
+    versioned_manifest = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    files = [
+        (name, versioned_manifest if path == manifest_path else path.read_bytes())
+        for path, name in entries()
+    ]
     with ZipFile(target, "w") as archive:
         for name, contents in files:
-            entry = ZipInfo(name)
+            entry = ZipInfo(f"{FOLDER}/{name}")
             entry.compress_type = ZIP_DEFLATED
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, contents, compresslevel=9)
