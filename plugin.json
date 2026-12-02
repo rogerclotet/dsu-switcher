@@ -1,0 +1,10 @@
+{
+  "name": "DSU Switcher",
+  "author": "Roger Clotet",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["utility", "gyro", "controller"],
+    "description": "Select a Cemuhook DSU motion server from Gaming Mode."
+  }
+}
